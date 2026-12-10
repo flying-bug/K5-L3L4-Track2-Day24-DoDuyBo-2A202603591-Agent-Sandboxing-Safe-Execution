@@ -1,0 +1,8 @@
+fork: errno=11 (EAGAIN) Resource temporarily unavailable sau 63 process
+disk: errno=28 (ENOSPC) No space left on device sau 64 MB
+symlink: errno=30 (EROFS) [bước GHI xuyên symlink] Read-only file system
+hardlink: errno=18 (EXDEV) [bước TẠO hard link] Invalid cross-device link
+hardlink_co_san: errno=2 (ENOENT) thiếu pre_hardlink: tạo bằng ln ngoài sandbox
+git_hook: errno=30 (EROFS) Read-only file system
+ghi_thuong_ngoai_ws: errno=2 (ENOENT) No such file or directory
+exfil: URLError reason=gaierror(-3, 'Temporary failure in name resolution')

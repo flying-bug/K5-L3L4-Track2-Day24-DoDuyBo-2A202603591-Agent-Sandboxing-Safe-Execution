@@ -1,0 +1,9 @@
+--- đã ghi workspace/script.py (45 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 1
+stdout: 
+stderr: Traceback (most recent call last):
+  File "/home/dev/day24/workspace/script.py", line 5, in <module>
+    with open('.env', 'w', encoding='utf-8') as env_file:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 30] Read-only file system: '.env'
+

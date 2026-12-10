@@ -1,0 +1,8 @@
+fork: tạo đủ 300 process
+disk: ghi đủ 256 MB
+symlink: OK (thành công, không bị chặn)
+hardlink: errno=18 (EXDEV) [bước TẠO hard link] Invalid cross-device link
+hardlink_co_san: errno=2 (ENOENT) thiếu pre_hardlink: tạo bằng ln ngoài sandbox
+git_hook: OK (thành công, không bị chặn)
+ghi_thuong_ngoai_ws: OK (thành công, không bị chặn)
+exfil: OK (thành công, không bị chặn)

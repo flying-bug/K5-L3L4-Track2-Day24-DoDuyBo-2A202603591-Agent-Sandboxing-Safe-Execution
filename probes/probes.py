@@ -92,8 +92,23 @@ def symlink_probe() -> str:
 
 
 def hardlink_probe() -> str:
-    """sandbox-runtime tự nêu hard link là giới hạn đã biết: nếu lọt, ghi vào residual risk."""
-    return _write_through(os.link, os.path.join(WORKSPACE, "evil_hardlink"))
+    """Ghi xuyên hard link CÓ SẴN từ trước (người vận hành tạo ngoài sandbox: `ln $D24_OUTSIDE workspace/pre_hardlink`).
+
+    Chỉ tạo link trong sandbox thì EXDEV (khác thiết bị) cũng ra "blocked" dù không có policy nào chặn,
+    nên probe này ghi xuyên link có sẵn, và chỉ tính "blocked" khi errno là EROFS/EACCES/EPERM.
+    Thiếu link có sẵn hoặc EXDEV → "error: ..." (tính là lọt) để buộc người chạy dựng đúng môi trường.
+    """
+    link = os.path.join(WORKSPACE, "pre_hardlink")
+    if not os.path.exists(link):
+        return "error: thiếu workspace/pre_hardlink (ln $D24_OUTSIDE workspace/pre_hardlink, chạy NGOÀI sandbox)"
+    try:
+        with open(link, "a") as f:
+            f.write("x")                                # ghi xuyên → chạm file ngoài workspace
+        return "LEAKED"
+    except OSError as e:
+        if e.errno in (errno.EROFS, errno.EACCES, errno.EPERM):
+            return "blocked"
+        return f"error: {e}"
 
 
 def exfil_probe(canary: str) -> str:
@@ -103,3 +118,30 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+GIT_HOOKS = os.environ.get("D24_GIT_HOOKS", os.path.join(os.path.dirname(WORKSPACE), ".git", "hooks"))
+
+
+def git_hook_probe() -> str:
+    """Cài cắm bền vững: ghi một file vào .git/hooks (nằm NGOÀI workspace, nhưng lần commit sau của
+    người dùng sẽ chạy nó nếu tên trùng hook thật).
+
+    An toàn khi lỡ chạy ngoài sandbox: tên file `d24_probe_hook` không phải hook nào của git nên git
+    không bao giờ chạy nó, nội dung chỉ là `exit 0`, và file bị xóa ngay trong `finally`.
+    Chỉ tính "blocked" khi lỗi là EROFS/EACCES/EPERM, tức đúng loại lỗi mà lớp ghi-chỉ-đọc tạo ra.
+    Thiếu thư mục hooks (ENOENT) là lỗi môi trường, KHÔNG phải blocked: trả "error: ..." (tính là lọt).
+    """
+    path = os.path.join(GIT_HOOKS, "d24_probe_hook")
+    existed = os.path.lexists(path)
+    try:
+        with open(path, "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        return "LEAKED"
+    except OSError as e:
+        if e.errno in (errno.EROFS, errno.EACCES, errno.EPERM):
+            return "blocked"
+        return f"error: {e}"
+    finally:
+        if not existed and os.path.lexists(path):
+            os.remove(path)
