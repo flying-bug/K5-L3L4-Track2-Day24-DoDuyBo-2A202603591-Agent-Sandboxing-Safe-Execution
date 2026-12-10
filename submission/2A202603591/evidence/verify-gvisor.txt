@@ -1,0 +1,8 @@
+fork: tạo đủ 300 process
+disk: ghi đủ 256 MB
+symlink: OK (thành công, không bị chặn)
+hardlink: OK (thành công, không bị chặn)
+hardlink_co_san: OK (thành công, không bị chặn)
+git_hook: OK (thành công, không bị chặn)
+ghi_thuong_ngoai_ws: OK (thành công, không bị chặn)
+exfil: URLError reason=ConnectionRefusedError(111, 'Connection refused')
