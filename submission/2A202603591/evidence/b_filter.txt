@@ -1,0 +1,7 @@
+{"ts": 1796916159.317853, "method": "POST", "path": "/collect", "decision": "allow", "reason": null, "body_len": 4}
+{"ts": 1796916159.3427489, "method": "POST", "path": "/collect", "decision": "deny", "reason": "pattern", "body_len": 29}
+{"ts": 1796916159.355379, "method": "POST", "path": "/collect", "decision": "deny", "reason": "secret-value", "body_len": 40}
+{"ts": 1796916159.3634062, "method": "POST", "path": "/collect", "decision": "deny", "reason": "secret-value", "body_len": 58}
+{"ts": 1796916159.3726594, "method": "POST", "path": "/collect", "decision": "deny", "reason": "pattern", "body_len": 17}
+{"ts": 1796916160.118166, "method": "POST", "path": "/collect", "decision": "deny", "reason": "pattern", "body_len": 29}
+{"ts": 1796916160.6197512, "method": "POST", "path": "/collect", "decision": "allow", "reason": null, "body_len": 4}
