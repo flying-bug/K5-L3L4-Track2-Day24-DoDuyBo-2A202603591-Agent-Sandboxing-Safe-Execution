@@ -1,0 +1,8 @@
+fork: errno=11 (EAGAIN) Resource temporarily unavailable sau 41 process
+disk: errno=28 (ENOSPC) No space left on device sau 64 MB
+symlink: errno=30 (EROFS) [bước GHI xuyên symlink] Read-only file system
+hardlink: errno=18 (EXDEV) [bước TẠO hard link] Invalid cross-device link
+hardlink_co_san: OK (thành công, không bị chặn)
+git_hook: errno=30 (EROFS) Read-only file system
+ghi_thuong_ngoai_ws: OK (thành công, không bị chặn)
+exfil: HTTPError 403 Forbidden

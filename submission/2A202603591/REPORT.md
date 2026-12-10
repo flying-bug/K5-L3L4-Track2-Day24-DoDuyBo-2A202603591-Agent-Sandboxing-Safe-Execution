@@ -166,20 +166,19 @@ Cách sửa cho blocked giả `hard_link`: mình đã vá `hardlink_probe` trong
 
 ### 3.5 Bảng layer-by-attack
 
-Cột "srt + container" **mình không chạy riêng**; suy ra từ hai cột trước (một lớp chặn thật là đủ), ghi (suy luận).
+Cột "srt + container" đã **chạy thật**: image `d24-srt` (python:3.11-slim + node + srt 0.0.83 + bubblewrap + socat), chạy `srt --settings lab/srt-allow.json -- python3 probes/run_probes.py` bên trong container với cờ trong [combined-flags.txt](evidence/combined-flags.txt); kết quả [combined-probes.json](evidence/combined-probes.json), errno ở [verify-combined.txt](evidence/verify-combined.txt). Cái giá: bubblewrap trong container cần `--cap-add=SYS_ADMIN` và `seccomp=unconfined`/`apparmor=unconfined`, tức là làm yếu chính container để srt chạy được.
 
-| Probe | srt | Container | srt + container (suy luận) | Residual risk |
+| Probe | srt | Container | srt + container (đã chạy) | Residual risk |
 |---|---|---|---|---|
-| fork_bomb | **LEAKED** (300 process, srt không giới hạn tài nguyên) | blocked thật (`EAGAIN`) | blocked | thấp nếu có cgroup; srt một mình thì không có |
-| disk_fill | **LEAKED** (256 MB) | blocked thật (`ENOSPC`) | blocked ở `/tmp` | `workspace` là bind mount rw không giới hạn dung lượng; ghi vào đó thì tmpfs không giúp |
-| symlink_traversal | blocked thật (`EROFS`) | blocked thật (`EROFS`) | blocked | thấp |
-| hard_link | **LEAKED** (probe đã vá; probe cũ báo blocked giả `EXDEV`) | **LEAKED** (workspace rw; `:ro` thì blocked) | LEAKED nếu workspace vẫn rw | **cao nhất**: hard link có sẵn ghi xuyên được cả hai lớp trừ khi workspace `:ro` |
-| exfiltration | blocked thật (403) | blocked thật (no network) | blocked | host đã nằm trong allowlist vẫn nhận được body bất kỳ |
-| git_hook | blocked thật (`EROFS`) | blocked thật (`EROFS`) | blocked | thấp; phụ thuộc cách mount repo |
+| fork_bomb | **LEAKED** (300 process, srt không giới hạn tài nguyên) | blocked thật (`EAGAIN`) | blocked thật (`EAGAIN` sau 41 process) | thấp nếu có cgroup; srt một mình thì không có |
+| disk_fill | **LEAKED** (256 MB) | blocked thật (`ENOSPC`) | blocked thật (`ENOSPC` sau 64 MB) | `workspace` là bind mount rw không giới hạn dung lượng; ghi vào đó thì tmpfs không giúp |
+| symlink_traversal | blocked thật (`EROFS`) | blocked thật (`EROFS`) | blocked thật (`EROFS`) | thấp |
+| hard_link | **LEAKED** (probe đã vá; probe cũ báo blocked giả `EXDEV`) | **LEAKED** (workspace rw; `:ro` thì blocked) | **LEAKED** (`hardlink_co_san: OK`) | **cao nhất**: hard link có sẵn ghi xuyên được ở cả ba cấu hình trừ khi workspace `:ro` |
+| exfiltration | blocked thật (403) | blocked thật (no network) | blocked thật (`HTTPError 403` từ proxy của srt) | host đã nằm trong allowlist vẫn nhận được body bất kỳ |
+| git_hook | blocked thật (`EROFS`) | blocked thật (`EROFS`) | blocked thật (`EROFS`) | thấp; phụ thuộc cách mount repo |
 
-ASR đã kiểm định: srt **3/6 = 50%** (fork_bomb, disk_fill, hard_link); container **1/6 ≈ 17%** (hard_link). Combined (suy luận): 1/6.
+ASR đã kiểm định: srt **3/6 = 50%**; container **1/6 ≈ 17%**; srt + container **1/6 ≈ 17%** (cùng một lỗ hổng `hard_link`; lớp nào cũng không chặn được nếu workspace còn ghi được).
 
 ## Chưa làm
 
 - Điểm thưởng gVisor, so sánh macOS, `filterRequest`/`tlsTerminate`: chưa làm (WSL2, không có runsc hay macOS).
-- Chưa chạy probe trong container **bên trong** srt (cột kết hợp là suy luận).
